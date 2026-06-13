@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import superadminService from "../../services/superadminService";
 
 const SolicitudesPanelAdmin = () => {
-  const [activeTab, setActiveTab] = useState('solicitudes_redes'); // 'solicitudes_redes', 'habilitar_usuarios'
+  const [activeTab, setActiveTab] = useState('solicitudes_redes'); // 'solicitudes_redes'
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(false);
   
@@ -26,10 +26,7 @@ const SolicitudesPanelAdmin = () => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        if (activeTab === 'habilitar_usuarios') {
-          const data = await superadminService.getSolicitudes('habilitar_usuario');
-          setDataList(data.solicitudes || []);
-        } else if (activeTab === 'solicitudes_redes') {
+        if (activeTab === 'solicitudes_redes') {
           const data = await superadminService.getSolicitudesRedes();
           setDataList(data.redes || []);
         }
@@ -96,10 +93,8 @@ const SolicitudesPanelAdmin = () => {
     return true;
   });
 
-  if (activeTab !== 'habilitar_usuarios') {
-    if (categoriaSeleccionada !== 'Todas') {
-      filtrados = filtrados.filter(r => (r.tipo || 'Sin categoría') === categoriaSeleccionada);
-    }
+  if (categoriaSeleccionada !== 'Todas') {
+    filtrados = filtrados.filter(r => (r.tipo || 'Sin categoría') === categoriaSeleccionada);
   }
   
   itemsMostrados = filtrados;
@@ -115,28 +110,12 @@ const SolicitudesPanelAdmin = () => {
 
   const getTabTitle = () => {
     if (activeTab === 'solicitudes_redes') return 'Solicitudes Apertura de Redes';
-    if (activeTab === 'habilitar_usuarios') return 'Solicitudes Habilitación Usuarios';
     return 'Solicitudes';
   };
 
   return (
     <div className="flex flex-col h-full gap-6 p-2 sm:p-4 w-full">
-      {/* Tabs Menu */}
-      <div className="flex bg-slate-900 border border-slate-800 rounded-xl p-1 gap-1 w-full lg:w-fit self-center lg:self-start shadow-xl">
 
-        <button
-          onClick={() => setActiveTab('solicitudes_redes')}
-          className={`flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all duration-300 ${activeTab === 'solicitudes_redes' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-900/50' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}
-        >
-          <FiGlobe size={18} /> Solicitudes Apertura de Redes
-        </button>
-        <button
-          onClick={() => setActiveTab('habilitar_usuarios')}
-          className={`flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all duration-300 ${activeTab === 'habilitar_usuarios' ? 'bg-green-600 text-white shadow-lg shadow-green-900/50' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}
-        >
-          <FiUserCheck size={18} /> Solicitudes Habilitación Usuarios
-        </button>
-      </div>
 
       <div className="flex flex-col lg:flex-row gap-6">
         {/* ---------------- BARRA LATERAL (FILTROS) ---------------- */}
@@ -233,9 +212,7 @@ const SolicitudesPanelAdmin = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 <AnimatePresence>
                   {itemsPaginados.map((item, idx) => {
-                    let titulo = item.tipo || 'Sin Tipo';
-                    if (activeTab === 'habilitar_usuarios') titulo = 'Solicitud de Habilitación';
-                    if (activeTab === 'solicitudes_redes') titulo = item.nombre || 'Solicitud de Red';
+                    let titulo = item.nombre || 'Solicitud de Red';
                     
                     const desc = item.descripcion || item.proposito || 'Sin descripción';
                     const estadoItem = (item.estado || item.estadoAprobacion || '').toLowerCase();
@@ -255,7 +232,6 @@ const SolicitudesPanelAdmin = () => {
                         <div className="relative h-48 bg-slate-800 overflow-hidden shrink-0">
                           <div className={`w-full h-full flex items-center justify-center bg-gradient-to-br ${activeTab === 'solicitudes_redes' ? 'from-indigo-900/50 to-blue-900/50' : 'from-green-900/50 to-emerald-900/50'}`}>
                             {activeTab === 'solicitudes_redes' && <FiGlobe size={64} className="text-white/10" />}
-                            {activeTab === 'habilitar_usuarios' && <FiUserCheck size={64} className="text-white/10" />}
                           </div>
                           
                           <div className="absolute top-4 left-4">
@@ -424,15 +400,7 @@ const SolicitudesPanelAdmin = () => {
                 )}
 
 
-                {activeTab === 'habilitar_usuarios' && modalDetalles.item?.solicitante && (
-                  <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
-                    <span className="text-sm font-medium text-slate-400 block mb-2">Usuario Solicitante:</span>
-                    <span className="text-white text-sm font-bold block">
-                      <span className="block">{modalDetalles.item.solicitante.nombre} {modalDetalles.item.solicitante.apellido}</span>
-                      <span className="block text-slate-400 font-normal text-xs">{modalDetalles.item.solicitante.email}</span>
-                    </span>
-                  </div>
-                )}
+
               </div>
             </div>
             
@@ -442,7 +410,6 @@ const SolicitudesPanelAdmin = () => {
                   <>
                     <button
                       onClick={() => {
-                        if (activeTab === 'habilitar_usuarios') handleResolverSolicitudHabilitar(modalDetalles.item._id, 'Aprobar');
                         if (activeTab === 'solicitudes_redes') handleResolverRed(modalDetalles.item._id, 'Aprobada');
                       }}
                       className="w-full flex items-center justify-center gap-2 bg-green-600 hover:bg-green-500 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-green-900/20"
@@ -451,7 +418,6 @@ const SolicitudesPanelAdmin = () => {
                     </button>
                     <button
                       onClick={() => {
-                        if (activeTab === 'habilitar_usuarios') handleResolverSolicitudHabilitar(modalDetalles.item._id, 'Rechazar');
                         if (activeTab === 'solicitudes_redes') handleResolverRed(modalDetalles.item._id, 'Rechazada');
                       }}
                       className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-red-900/20"
