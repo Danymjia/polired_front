@@ -6,26 +6,17 @@ import { CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 
 export const ConfirmarCuenta = () => {
   const { token } = useParams();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [status, setStatus] = useState('idle'); // 'idle', 'loading', 'success', 'error'
 
-  const requestSent = useRef(false);
-
-  useEffect(() => {
-    if (requestSent.current) return;
-    requestSent.current = true;
-
-    const confirmar = async () => {
-      try {
-        await authService.confirmarCuenta(token);
-        setLoading(false);
-      } catch (err) {
-        setError(true);
-        setLoading(false);
-      }
-    };
-    confirmar();
-  }, [token]);
+  const confirmar = async () => {
+    setStatus('loading');
+    try {
+      await authService.confirmarCuenta(token);
+      setStatus('success');
+    } catch (err) {
+      setStatus('error');
+    }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#050505] relative overflow-hidden p-4 font-sans">
@@ -61,7 +52,31 @@ export const ConfirmarCuenta = () => {
 
           <div className="relative z-10 min-h-[220px] flex flex-col justify-center">
             <AnimatePresence mode="wait">
-              {loading ? (
+              {status === 'idle' ? (
+                <motion.div 
+                  key="idle"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.4 }}
+                  className="flex flex-col items-center text-center space-y-6"
+                >
+                  <div className="relative">
+                    <div className="absolute inset-0 bg-blue-500/20 blur-xl rounded-full" />
+                    <CheckCircle className="w-14 h-14 text-blue-400 relative z-10" strokeWidth={1.5} />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl md:text-3xl font-bold text-white mb-2 tracking-tight">Verificación requerida</h2>
+                    <p className="text-blue-100/50 font-medium mb-6 max-w-[280px]">Haz clic en el botón para confirmar y activar tu cuenta.</p>
+                  </div>
+                  <button 
+                    onClick={confirmar}
+                    className="mt-2 px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl font-bold transition-all shadow-[0_0_20px_-5px_rgba(59,130,246,0.5)] active:scale-95"
+                  >
+                    Activar mi cuenta
+                  </button>
+                </motion.div>
+              ) : status === 'loading' ? (
                 <motion.div 
                   key="loading"
                   initial={{ opacity: 0, y: 20 }}
@@ -79,7 +94,7 @@ export const ConfirmarCuenta = () => {
                     <p className="text-blue-100/50 font-medium">Por favor, espera un momento...</p>
                   </div>
                 </motion.div>
-              ) : error ? (
+              ) : status === 'error' ? (
                 <motion.div 
                   key="error"
                   initial={{ opacity: 0, y: 20 }}
