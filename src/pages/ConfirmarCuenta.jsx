@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import authService from '../services/authService';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -9,7 +9,12 @@ export const ConfirmarCuenta = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
+  const requestSent = useRef(false);
+
   useEffect(() => {
+    if (requestSent.current) return;
+    requestSent.current = true;
+
     const confirmar = async () => {
       try {
         await authService.confirmarCuenta(token);
