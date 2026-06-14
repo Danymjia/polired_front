@@ -62,8 +62,8 @@ const ApelarPage = () => {
                 <p className="text-slate-400 mb-8 leading-relaxed">
                   Tu apelación fue enviada correctamente. Recibirás una respuesta a tu correo electrónico una vez que nuestro equipo administrativo la haya revisado.
                 </p>
-                <Link to="/login" className="inline-block px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-lg shadow-blue-900/20 transition-colors">
-                  Volver al inicio de sesión
+                <Link to="/" className="inline-block px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-lg shadow-blue-900/20 transition-colors">
+                  Volver a la página principal
                 </Link>
               </div>
             ) : (

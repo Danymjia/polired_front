@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import { toast } from "react-toastify";
 import { MdPeople } from "react-icons/md";
 import { AlertTriangle } from "lucide-react";
 import { motion, AnimatePresence } from 'framer-motion';
 import adminRedService from "../../services/adminRedService";
+import { AuthContext } from "../../layout/AuthContext";
 
 const EstudiantesRedAR = () => {
+  const { user } = useContext(AuthContext);
   const [estudiantes, setEstudiantes] = useState([]);
   const [loading, setLoading] = useState(false);
   const [modalExpulsar, setModalExpulsar] = useState({ visible: false, estudianteId: null, nombre: '' });
@@ -105,17 +107,19 @@ const EstudiantesRedAR = () => {
                       </div>
                     </div>
 
-                    <button
-                      onClick={() => setModalExpulsar({ 
-                        visible: true, 
-                        estudianteId: estudiante._id,
-                        nombre: `${estudiante.nombre} ${estudiante.apellido}`
-                      })}
-                      className="shrink-0 text-xs md:text-sm font-bold bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 md:px-4 md:py-2 rounded-lg transition-colors shadow-lg shadow-red-900/20"
-                      title="Expulsar Miembro"
-                    >
-                      Expulsar
-                    </button>
+                    {estudiante._id !== (user?._id || user?.id) && (
+                      <button
+                        onClick={() => setModalExpulsar({ 
+                          visible: true, 
+                          estudianteId: estudiante._id,
+                          nombre: `${estudiante.nombre} ${estudiante.apellido}`
+                        })}
+                        className="shrink-0 text-xs md:text-sm font-bold bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 md:px-4 md:py-2 rounded-lg transition-colors shadow-lg shadow-red-900/20"
+                        title="Expulsar Miembro"
+                      >
+                        Expulsar
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>

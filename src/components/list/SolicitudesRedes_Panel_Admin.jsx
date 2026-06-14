@@ -385,7 +385,7 @@ const SolicitudesRedesPanelAdmin = () => {
                     </div>
                     <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
                       <span className="text-sm font-medium text-slate-400 block mb-2">Descripción:</span>
-                      <p className="text-white text-sm leading-relaxed">{modalDetalles.item?.descripcion || 'Sin descripción'}</p>
+                      <p className="text-white text-sm leading-relaxed break-words">{modalDetalles.item?.descripcion || 'Sin descripción'}</p>
                     </div>
                   </>
                 )}
@@ -394,11 +394,11 @@ const SolicitudesRedesPanelAdmin = () => {
                   <div className="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-col gap-3">
                     <div>
                       <span className="text-xs font-medium text-slate-400">Red a verificar:</span>
-                      <p className="text-white text-sm">{modalDetalles.item?.meta?.nombreRed}</p>
+                      <p className="text-white text-sm break-words">{modalDetalles.item?.meta?.nombreRed}</p>
                     </div>
                     <div>
                       <span className="text-xs font-medium text-slate-400">Correo Institucional:</span>
-                      <p className="text-white text-sm">{modalDetalles.item?.meta?.correoInstitucional}</p>
+                      <p className="text-white text-sm break-words">{modalDetalles.item?.meta?.correoInstitucional}</p>
                     </div>
                     <div>
                       <span className="text-xs font-medium text-slate-400">Cantidad Miembros:</span>
@@ -411,19 +411,19 @@ const SolicitudesRedesPanelAdmin = () => {
                   <div className="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-col gap-3">
                     <div>
                       <span className="text-xs font-medium text-slate-400">Red a oficializar:</span>
-                      <p className="text-white text-sm">{modalDetalles.item?.meta?.nombreRed}</p>
+                      <p className="text-white text-sm break-words">{modalDetalles.item?.meta?.nombreRed}</p>
                     </div>
                     <div>
                       <span className="text-xs font-medium text-slate-400">Cargo:</span>
-                      <p className="text-white text-sm">{modalDetalles.item?.meta?.cargo}</p>
+                      <p className="text-white text-sm break-words">{modalDetalles.item?.meta?.cargo}</p>
                     </div>
                     <div>
                       <span className="text-xs font-medium text-slate-400">Dependencia:</span>
-                      <p className="text-white text-sm">{modalDetalles.item?.meta?.dependencia}</p>
+                      <p className="text-white text-sm break-words">{modalDetalles.item?.meta?.dependencia}</p>
                     </div>
                     <div>
                       <span className="text-xs font-medium text-slate-400">Justificación:</span>
-                      <p className="text-white text-sm">{modalDetalles.item?.meta?.justificacion}</p>
+                      <p className="text-white text-sm break-words">{modalDetalles.item?.meta?.justificacion}</p>
                     </div>
                   </div>
                 )}

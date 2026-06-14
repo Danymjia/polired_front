@@ -21,6 +21,7 @@ const SolicitudesPanelAdmin = () => {
   const itemsPorPagina = 6;
 
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [resolverLoading, setResolverLoading] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -66,6 +67,7 @@ const SolicitudesPanelAdmin = () => {
   };
 
   const handleResolverRed = async (id, estado) => {
+    setResolverLoading(true);
     try {
       const accion = estado.toLowerCase() === 'resuelta' || estado.toLowerCase() === 'aprobada' ? 'aprobar' : 'rechazar';
       await superadminService.resolverAprobacionRed(id, accion);
@@ -75,6 +77,8 @@ const SolicitudesPanelAdmin = () => {
     } catch (error) {
       toast.error(error.response?.data?.msg || "Error al resolver la solicitud de red");
       console.error(error);
+    } finally {
+      setResolverLoading(false);
     }
   };
 
@@ -322,7 +326,7 @@ const SolicitudesPanelAdmin = () => {
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="bg-slate-900 border border-slate-700 rounded-2xl p-0 w-full max-w-lg flex flex-col overflow-hidden shadow-2xl"
+            className="bg-slate-900 border border-slate-700 rounded-2xl p-0 w-full max-w-lg flex flex-col overflow-hidden shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar"
           >
             <div className="p-6 border-b border-slate-800 relative">
               <button
@@ -357,7 +361,7 @@ const SolicitudesPanelAdmin = () => {
                 {activeTab !== 'solicitudes_redes' && (
                   <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
                     <span className="text-sm font-medium text-slate-400 block mb-2">Descripción / Motivo:</span>
-                    <p className="text-white text-sm leading-relaxed">{modalDetalles.item?.descripcion || modalDetalles.item?.proposito || 'Sin descripción'}</p>
+                    <p className="text-white text-sm leading-relaxed break-words">{modalDetalles.item?.descripcion || modalDetalles.item?.proposito || 'Sin descripción'}</p>
                   </div>
                 )}
 
@@ -375,11 +379,11 @@ const SolicitudesPanelAdmin = () => {
                   <>
                     <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
                       <span className="text-sm font-medium text-slate-400 block mb-2">Descripción:</span>
-                      <p className="text-white text-sm leading-relaxed">{modalDetalles.item?.descripcion || 'Sin descripción'}</p>
+                      <p className="text-white text-sm leading-relaxed break-words">{modalDetalles.item?.descripcion || 'Sin descripción'}</p>
                     </div>
                     <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
                       <span className="text-sm font-medium text-slate-400 block mb-2">Propósito:</span>
-                      <p className="text-white text-sm leading-relaxed">{modalDetalles.item?.proposito || 'Sin propósito'}</p>
+                      <p className="text-white text-sm leading-relaxed break-words">{modalDetalles.item?.proposito || 'Sin propósito'}</p>
                     </div>
                     {modalDetalles.item?.administrador && (
                       <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
@@ -409,20 +413,32 @@ const SolicitudesPanelAdmin = () => {
                 {(!(modalDetalles.item?.estado || modalDetalles.item?.estadoAprobacion) || (modalDetalles.item.estado || modalDetalles.item.estadoAprobacion).toLowerCase() === 'pendiente') && (
                   <>
                     <button
+                      disabled={resolverLoading}
                       onClick={() => {
                         if (activeTab === 'solicitudes_redes') handleResolverRed(modalDetalles.item._id, 'Aprobada');
                       }}
-                      className="w-full flex items-center justify-center gap-2 bg-green-600 hover:bg-green-500 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-green-900/20"
+                      className={`w-full flex items-center justify-center gap-2 text-white font-bold py-3 rounded-xl transition shadow-lg ${resolverLoading ? 'bg-slate-600 cursor-not-allowed' : 'bg-green-600 hover:bg-green-500 shadow-green-900/20'}`}
                     >
-                      <MdCheckCircle size={20} /> Aprobar Solicitud
+                      {resolverLoading ? (
+                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                      ) : (
+                        <MdCheckCircle size={20} />
+                      )} 
+                      {resolverLoading ? 'Procesando...' : 'Aprobar Solicitud'}
                     </button>
                     <button
+                      disabled={resolverLoading}
                       onClick={() => {
                         if (activeTab === 'solicitudes_redes') handleResolverRed(modalDetalles.item._id, 'Rechazada');
                       }}
-                      className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-red-900/20"
+                      className={`w-full flex items-center justify-center gap-2 text-white font-bold py-3 rounded-xl transition shadow-lg ${resolverLoading ? 'bg-slate-600 cursor-not-allowed' : 'bg-red-600 hover:bg-red-500 shadow-red-900/20'}`}
                     >
-                      <MdCancel size={20} /> Rechazar
+                      {resolverLoading ? (
+                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                      ) : (
+                        <MdCancel size={20} />
+                      )}
+                      {resolverLoading ? 'Procesando...' : 'Rechazar'}
                     </button>
                   </>
                 )}
